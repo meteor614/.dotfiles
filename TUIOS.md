@@ -197,6 +197,29 @@ daemon 与 CLI 均为 0.13.2（`tuios list-verbs` banner：`daemon 0.13.2, oldes
   `restart_daemon`（`Ctrl+Alt+Shift+r`）、`toggle_mouse`（`Ctrl+Alt+m`）。
   另有 `hold_window_mode`（按住即进入 window 模式）仍是 `[keybindings.mode_control]` 的空位。
 
+### pane 用哪个 shell：`appearance.preferred_shell` 空着就跟 daemon 的 `$SHELL`
+
+* **0.13 里这条叫 `appearance.preferred_shell`**（旧版的顶层 `preferred_shell` 已并入
+  `[appearance]`；`tuios list-options appearance` 的说明是 "Shell that new panes run. Empty
+  picks one for your platform."）。留空**不是**用 `/etc/passwd` 的登录 shell，也**不是**用
+  attach 进来的 client 的环境，而是跟随**起 daemon 的那个进程**的 `SHELL`。
+* **这是本机踩过的坑**：daemon 是 cron 的 `bash ./syn.sh --tmux` 里起的 `tuios ssh`
+  （`tuios.sock.pid` 指向它，`/proc/<pid>/environ` 里 `SHELL=/bin/bash`），于是它 fork 的每个
+  pane 都是 `/bin/bash --rcfile ~/.local/state/tuios/shell-integration/<hash>/bash/tuios.bash`；
+  之后再从 zsh 里 attach 一个 `tuios` client 也改不过来。之前长期是 zsh，只是那会儿 daemon
+  恰好由 zsh 上下文启动，所以问题一直没暴露。**改登录 shell 解决不了这个**：`getent passwd`
+  里早就是 `/usr/bin/zsh`，daemon 根本不读 passwd，它只继承启动时的 `$SHELL`。
+* **修法（机器本地，不是仓库里）**：让 daemon 拿到登录 shell 的 `$SHELL`。已在
+  `~/syn.sh` 的 `start_tuios_ssh()` 里落地：起 `tuios ssh` 前用 `getent passwd` 取登录 shell（macOS
+  回退 `dscl`，都没有则用 `$SHELL`，不可执行则 `/bin/sh`），以 `SHELL=… tuios ssh …` 的方式注入
+  到 daemon 的环境里；crontab 的 `SHELL=/bin/bash` 保持不变。日志里会多一行 `pane 的默认 shell:`。
+  改完 daemon 必须重启才生效（`tuios restart-server` 会停掉每个 pane 的程序再拉新 shell），
+  已经开着的 bash pane 也不会自己变 zsh；临时办法是在 pane 里 `exec zsh`。
+* **别把绝对路径钉进 `[appearance]`**：`preferred_shell` 只认得可执行的**绝对路径**，写裸名
+  `zsh` 会静默回落成 bash（实测：`preferred_shell="zsh"` → pane 是
+  `/bin/bash --rcfile …`；`"/usr/bin/zsh"` → pane 是 `/usr/bin/zsh`）。而 zsh 的位置各家不同
+  （macOS `/bin/zsh`、Homebrew `/opt/homebrew/bin/zsh`），仓库这份配置是跨机的，钉死就绑了机器。
+
 ### shell 集成：0.13 自己也会注入 OSC 133，但不会双发
 
 `doctor shell` 会提示 "tuios sets this up for you… Your files do not change"。实现是在
