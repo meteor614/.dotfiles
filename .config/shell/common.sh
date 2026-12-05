@@ -274,13 +274,17 @@ has_cmd lesspipe.sh && {
 # herdr 0.9.0 源码里没有任何 OSC52 相关的环境变量或命令行参数
 # （已确认无 HERDR_PREFER_OSC52 等），所以这个 workaround 在 herdr
 # 原生支持该开关之前必须保留。
+#
+# pi 的判断只看 SSH_CONNECTION / SSH_CLIENT / MOSH_CONNECTION（不看
+# SSH_TTY），远程复用器 pane 里这些变量可能丢失（例如从本地 console 启动
+# 的 tuios daemon 里 fork 的 pane）。这时远程 mac 上 pi 的 pbcopy 会成功，
+# 它就静默写远端剪贴板、不再发 OSC52，复制的内容到不了本地。
+# PI_CLIPBOARD_OSC52=1 让 pi 额外发一次 OSC52（与原生写入同内容），
+# 官方文档里的多路复用器/远程 IDE 场景开关。
 # -----------------------------------------------------------------------------
-if [ -n "${ZELLIJ:-}" ] && [ -z "${SSH_TTY:-}" ]; then
-    export SSH_TTY="/dev/tty"
-elif [ -n "${HERDR_ENV:-}" ] && [ -z "${SSH_TTY:-}" ]; then
-    export SSH_TTY="/dev/tty"
-elif [ -n "${TUIOS_ENV:-}" ] && [ -z "${SSH_TTY:-}" ]; then
-    export SSH_TTY="/dev/tty"
+if [ -n "${ZELLIJ:-}" ] || [ -n "${HERDR_ENV:-}" ] || [ -n "${TUIOS_ENV:-}" ]; then
+    [ -z "${SSH_TTY:-}" ] && export SSH_TTY="/dev/tty"
+    export PI_CLIPBOARD_OSC52=1
 fi
 
 # Shared TERM/gem-bin cache expiry, based on the current time (GNU/BSD stat).
