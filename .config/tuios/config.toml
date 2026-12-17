@@ -142,6 +142,8 @@ density = "roomy"
 subagent_collapse = "expanded"
 subagent_max_rows = 6
 subagent_hide_finished = "30s"
+group_main = false
+agent_rest_fold = "24h"
 
 [notifications]
 bell = "both"
@@ -240,3 +242,9 @@ new_window_when_empty = true
 # 相对路径以 repo_path 为起点；{{ branch | slug }} 把 / 压成 - 变成一个目录名。
 [worktree]
 path = '../{{ repo }}_worktrees/{{ branch | slug }}'
+
+[spotlight]
+enabled = false
+
+[agents]
+fold_working = false
