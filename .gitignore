@@ -39,6 +39,9 @@ nvim.log
 # the repo even though the symlinked ~/.config copy lands in $HOME.
 *.zwc
 
+# Python bytecode caches (bin/ scripts, tests/) — never link or commit
+__pycache__/
+
 # Machine-local secrets sourced from common.sh (`[ -f ~/.api_key_env ] && . …`).
 # The file is expected to live outside the repo, but a stray copy must never be
 # committed — it holds provider API keys in plain text.

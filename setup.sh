@@ -1139,7 +1139,7 @@ link_tmux_and_bin() {
         local base
         base=$(basename "$binfile")
         ensure_link "$binfile" "$HOME/bin/$base"
-    done < <(find "$script_path/bin" -maxdepth 1 -mindepth 1 -print0)
+    done < <(find "$script_path/bin" -maxdepth 1 -mindepth 1 -type f -print0)
     yellow 'Init scripts finish.'
 }
 

@@ -157,7 +157,7 @@ leader 是内建的 `Ctrl+b`（不可配置），其余键位沿用上游默认�
 复核口径要注意：`tuios keybinds list-custom` 只列出**替换了默认键**的那几条，
 新增键（`Alt+f`、`Ctrl+Alt+t`/`Alt+n`、`Ctrl+Alt+z`、`Alt+o`、`Alt+v`、`Alt+/`、`Alt+g`、`Alt+i`、`Ctrl+Alt+P`、`Ctrl+Alt+c`、prefix 的 `l`、copy mode 的 `p`）不计数，得用 `tuios keybinds doctor`
 或 `tuios keybinds explain <key>` 看。全量模板下 `list-custom` 还会被 `opt+`/`alt+`
-拼写别名行撑大（2026-10-23 实测 33 行，见 [TUIOS.md](TUIOS.md)「0.10.1 复核」），不能作对账依据。
+拼写别名行撑大（2026-10-23 实测 33 行，见 [TUIOS_HISTORY.md](TUIOS_HISTORY.md)「0.10.1 复核」），不能作对账依据。
 准确差集用空配置的 `tuios keybinds list --json` 对比当前配置的同名输出，按
 `(scope, action)` 配对、把 `opt+` 归一成 `alt+` 后取差集；2026-11-16 在 0.13.2 上实测 **21 条**
 （0.11.0 上同一个脚本是 20 条；再早的 17 条口径没算 `launcher = []` 和追加键，别再用那两个数字）。

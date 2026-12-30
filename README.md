@@ -143,7 +143,7 @@
 * `.config/*` → `~/.config/*`（文件符号链接；目录先创建再链接内容）。
 * `.config/nvim` — 特例：LazyVim starter 树位于 `~/.config/nvim`，
   只有 `lua/config` 和 `lua/plugins` 来自本仓库。
-* `bin/*` → `~/bin/*`。
+* `bin/` 下的普通文件（`-type f`）→ `~/bin/`（`__pycache__/` 等子目录不链接）。
 * `tmuxinator/` → `~/.tmuxinator`。
 * `noctty/config.ghostty` → `%LOCALAPPDATA%\noctty\config.ghostty`（Windows 终端
   noctty；不在 `$HOME` 下，由 `setup.sh` **复制**而非符号链接：WSL 走
@@ -159,7 +159,7 @@
   `DOTFILES_NOCTTY_DIR` 指定。`check` 把「缺失」和「比源文件旧」都算漂移
   （noctty 升级后条目过期属正常，`init`/`repair` 重编）。
 * `.tmux.conf` — 自包含 tmux 配置（无子模块）。
-* `CLI_TOOLS.md`、`KEYBINDINGS.md`、`TUIOS.md` — 顶层文档，不部署到 `$HOME`。
+* `CLI_TOOLS.md`、`KEYBINDINGS.md`、`TUIOS.md`（及历史存档 `TUIOS_HISTORY.md`）— 顶层文档，不部署到 `$HOME`。
 
 > 版本控制为 **jj + git 共存** 的 colocated workspace：`.jj/` 由自身的
 > `.jj/.gitignore`（`/*`）屏蔽，不进入 git 树；提交统一走 `jj`（见 `AGENTS.md`）。
@@ -204,9 +204,9 @@ tuios 是日常主力复用器。配置入口 `.config/tuios/config.toml` →
 `~/.config/tuios/config.toml`（daemon 与 client 共用）；leader 是内建的 `Ctrl+b`。
 
 **该文件由 tuios 写回**（设置页、`set-config`、`keybinds`），本仓库只审阅、不逐行手写。
-维护口径见 [TUIOS.md](TUIOS.md)（含「0.13.2 复核」：prune 到 241 行、行级写回实测、
-`Ctrl+b K` 让回 `prev_agent`、Inbox 审批/subagent 行/bell 链路），自定义键位见
-[KEYBINDINGS.md](KEYBINDINGS.md)。
+当前维护口径见 [TUIOS.md](TUIOS.md)（行级写回与符号链接、`prune` 瘦身、键位冲突取舍、
+pane shell 与 OSC 133、agent 集成与升级注意点），按版本排障存档见
+[TUIOS_HISTORY.md](TUIOS_HISTORY.md)，自定义键位见 [KEYBINDINGS.md](KEYBINDINGS.md)。
 
 ## bin/ 脚本
 
