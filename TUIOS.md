@@ -1,7 +1,7 @@
 # tuios
 
 tuios 是日常主力复用器（agent sidebar + 可脚本化的 pane）。本文记录配置文件
-`.config/tuios/config.toml` 的当前维护口径（基线 **tuios 0.13.3**）；自定义键位全表见
+`.config/tuios/config.toml` 的当前维护口径（基线 **tuios 0.14.0**）；自定义键位全表见
 [KEYBINDINGS.md](KEYBINDINGS.md)，历次按版本复核的实测与排障存档见
 [TUIOS_HISTORY.md](TUIOS_HISTORY.md)（回溯用，日常维护不必读）。
 
@@ -42,7 +42,8 @@ tuios 是日常主力复用器（agent sidebar + 可脚本化的 pane）。本�
 
 ## 键位审计与当前约定
 
-* **leader 是内建 `ctrl+b`，不可配置**（`keybindings.leader_key` 属噪音）。`tuios keybinds`
+* **leader 本仓库保持默认 `ctrl+b`，不写 `leader_key`**（0.14 起上游已支持 `[keybindings] leader_key`
+  和设置页改 leader，不再「不可配置」；我们沿用默认，无需显式写这一行）。`tuios keybinds`
   的审计陷阱：
   * `list-custom` 只列**替换了默认键**的部分，漏掉纯新增键，又会被 `opt+`/`alt+` 拼写别名撑大；
     不能拿它做全量对账。
@@ -53,8 +54,16 @@ tuios 是日常主力复用器（agent sidebar + 可脚本化的 pane）。本�
   * **不要用 `keybinds free` 探空闲键**——它对已绑定键会真的解绑并写文件，只用于确定解绑。
 * **与上游默认值冲突的既定取舍**（升级后若行为变了先查这两条）：
   * `clear_scrollback` 绑在 **`ctrl+alt+c`**（global 层）；`Ctrl+b K` 已让回上游默认 `prev_agent`。
-  * Inbox 里按 `q` 关闭、`esc` 退一层（`inbox_escape`）、`Alt+i` 只负责打开（inbox scope 内是 dead）。
+  * `Ctrl+b l` 让回上游默认 `last_pane`（0.14 起上游给 `last_pane` 补了 `Ctrl+b l`，顶掉了我们的
+    `last_workspace = ['l']`，doctor 报 `NEW ACTIONS WITH NO KEY`）。0.14 复核已撤掉 `last_workspace`
+    自定义键（`last_workspace` 回到无默认键，切 workspace 走 `Alt+1..9` / workspace 前缀等）。
+  * 0.14 起 Inbox 更名/整合为 **Agents view**，配置表仍叫 `[keybindings.inbox]`、动作仍叫 `inbox_*` /
+    `prefix_inbox`（`Alt+i` 与 `Ctrl+b i` 都打开 Agents view，Inbox 内的 crew map 用 `O`）。里面按 `q`
+    关闭、`esc` 退一层（`inbox_escape`）、`Alt+i` 只负责打开（inbox scope 内是 dead）。
     0.11 时期 `inbox_close` 绑 `esc` 的做法已废弃，不要再加回。
+  * 0.14 上游把 `ctrl+n` / `ctrl+p` 从 inbox scope 移除了：即使写进 `inbox_down`/`inbox_up`，
+    `keybinds list --json` 与 `explain ctrl+n` 里也只剩 `j/down` 与 `k/up`。原先带 `ctrl+n/p` 的
+    `inbox_down`/`inbox_up` 两行已删（有效行为不变，恢复上游默认）。
   * `send_to_workspace_1..9` 保留上游默认 `ctrl+alt+1..9`（送 pane 过去），切换 workspace 用 `Alt+1..9`。
   * `keybinds list --json` 能查到 `Ctrl+b U`（worktree 会话）、`Ctrl+b +`（新建任务卡）、
     `Alt+;`（路径选择器，会从 shell 手里拿走该键）等上游默认键，配置里无需重复写。
@@ -105,3 +114,11 @@ tuios 是日常主力复用器（agent sidebar + 可脚本化的 pane）。本�
   `Ctrl+b U` 若报错，删掉该行即回退默认 `$XDG_DATA_HOME/tuios/worktrees/<repo>/<branch>`。
 * 跨大版本升级后建议重查一次 `tuios keybinds doctor` 和新增默认键（上游会给新动作发默认键并
   顶掉旧自定义绑定），以及 `list-options` 里的废弃/改名选项。
+* **0.14 默认行为变化备查**：
+  * `shell.slow_command_seconds` 新增且默认 `15`：shell 命令跑超 15s 结束后弹 toast + 写一条进 Agents view，
+    嫌吵可设 `0` 或调大（本次复核未改，保留默认）。
+  * 上游 `command_palette` 默认改成 `Ctrl+P`，但本仓库已显式设 `command_palette = ['ctrl+alt+p']`，
+    实测 `keybinds explain ctrl+p` 为 `forwarded to the pane`（`Ctrl+P` 仍归 zsh，`Ctrl+b P` 也在）。
+  * `tuios run --` 后多个参数现在逐个原样保留（不再拼成 shell 串）；要用管道或 `&&` 需整段加引号传成一个参数。
+  * 普通 `clear` 保留历史（`Ctrl+b [` 可回看清屏前输出）；`Ctrl+Alt+c`（`clear_scrollback`）仍连屏幕上方一起清。
+  * `startup.release_notes = false` 可关升级后首屏弹的 release notes（默认 `true`，未改）。

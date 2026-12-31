@@ -153,14 +153,15 @@ herdr 使用 `Ctrl+b` 作为 prefix，和 tmux 默认一致（tuios 的 leader �
 
 ## tuios
 
-leader 是内建的 `Ctrl+b`（不可配置），其余键位沿用上游默认。本仓库的改动见下表。
+leader 默认是 `Ctrl+b`（0.14 起上游支持改 `leader_key`，本仓库不改），其余键位沿用上游默认。本仓库的改动见下表。
 复核口径要注意：`tuios keybinds list-custom` 只列出**替换了默认键**的那几条，
-新增键（`Alt+f`、`Ctrl+Alt+t`/`Alt+n`、`Ctrl+Alt+z`、`Alt+o`、`Alt+v`、`Alt+/`、`Alt+g`、`Alt+i`、`Ctrl+Alt+P`、`Ctrl+Alt+c`、prefix 的 `l`、copy mode 的 `p`）不计数，得用 `tuios keybinds doctor`
+新增键（`Alt+f`、`Ctrl+Alt+t`/`Alt+n`、`Ctrl+Alt+z`、`Alt+o`、`Alt+v`、`Alt+/`、`Alt+g`、`Alt+i`、`Ctrl+Alt+P`、`Ctrl+Alt+c`、copy mode 的 `p`）不计数，得用 `tuios keybinds doctor`
 或 `tuios keybinds explain <key>` 看。全量模板下 `list-custom` 还会被 `opt+`/`alt+`
 拼写别名行撑大（2026-10-23 实测 33 行，见 [TUIOS_HISTORY.md](TUIOS_HISTORY.md)「0.10.1 复核」），不能作对账依据。
 准确差集用空配置的 `tuios keybinds list --json` 对比当前配置的同名输出，按
-`(scope, action)` 配对、把 `opt+` 归一成 `alt+` 后取差集；2026-11-16 在 0.13.2 上实测 **21 条**
-（0.11.0 上同一个脚本是 20 条；再早的 17 条口径没算 `launcher = []` 和追加键，别再用那两个数字）。
+`(section, action)` 配对（排除 `unbound` 桶、`copy_pipe` 单独计 1 条）、把 `opt+` 归一成 `alt+` 后取差集；
+2026-12-31 在 0.14.0 上实测 **18 条**（11 条 global、6 条 terminal_mode、1 条 `copy_pipe`，prefix 差集为 0；
+0.13.2 时期的 21 条还包含 prefix `l` 改绑和 `inbox` 的 `ctrl+n/p`，这两组在 0.14 复核中已撤掉）。
 口径提醒：`tuios keybinds free <key>` 对**已绑定**的键是真解绑并写文件，
 探空闲键请用 `list --json` / `doctor`，别用 `free`。
 
@@ -176,13 +177,13 @@ leader 是内建的 `Ctrl+b`（不可配置），其余键位沿用上游默认�
 | `Alt+v` | 查看当前 pane 的改动（global，两种模式都生效） | 对应 prefix 的 `Ctrl+b v`；代价是 tuios 内 zsh 的 `Alt+v`（装了 `deer` 时）失效 |
 | `Alt+/` | 在所有会话里查找 pane 并跳过去（global，两种模式都生效） | 对应 prefix 的 `Ctrl+b /`（choose_tree）；带预览的树形导航器 |
 | `Alt+g` | 去任何地方：agent / session / workspace / pane 一张表（global，两种模式都生效） | 0.11.0 新动作 `goto_picker`（默认只有 `Ctrl+b G`）。与 `Alt+/` 的分工见下文 |
-| `Alt+i` | 打开 Inbox（global，两种模式都生效） | 对应 prefix 的 `Ctrl+b i`；指向 agent 工作流的直达键。**只管打开**：0.13.2 起 inbox scope 里 `Alt+i` 是 dead（全局 `prefix_inbox` 优先），关闭走 `q`，退一层走 `esc`（`inbox_escape`） |
+| `Alt+i` | 打开 Agents view（原 Inbox，global，两种模式都生效） | 对应 prefix 的 `Ctrl+b i`；指向 agent 工作流的直达键。**只管打开**：inbox scope 里 `Alt+i` 是 dead（全局 `prefix_inbox` 优先），关闭走 `q`，退一层走 `esc`（`inbox_escape`）。Agents view 里 `O` 开 crew map、`b` 看板 |
 | `Ctrl+Alt+P` | 打开命令面板（global，两种模式都生效） | 之前为保住 zsh 的 `Ctrl+P`（历史）解绑了面板；现按「Ctrl+Alt 结构层」语义绑到无冲突键，`Ctrl+P` 仍归 zsh |
-| `Ctrl+b l` | 回到上一个 workspace（prefix） | tmux `l` 语义；`last_workspace` 无默认键，`l` 在 prefix 下空闲。`L` 被 layout 菜单占用，`last_session` 暂未绑 |
+| `Ctrl+b l`（prefix）/ `;`（window 模式） | 回到上一个 pane（`last_pane`，上游默认） | 0.14 给 `last_pane` 补了默认键 `Ctrl+b l`，顶掉旧自定义 `last_workspace = ['l']` 并触发 doctor 的 `NEW ACTIONS WITH NO KEY`；已撤掉 `last_workspace` 让回上游，切 workspace 用 `Alt+1..9` 等 |
 | copy mode `p` | 复制选区并压平换行后退出 copy mode（`copy_pipe`） | tmux `copy-pipe-and-cancel` 对应物，贴 LLM/聊天不乱版式；默认 `y` 仍按原格式复制 |
 | `Ctrl+Alt+c` | 清掉当前 pane 的 scrollback，提示符回到首行（global） | `clear_scrollback` 在 0.13.2 **仍无默认键**。0.11.0 时它挂在 prefix 的 `K`，但 0.13.2 把 `prev_agent` 的默认键补成 `Ctrl+b K`，`K` 必须让回上游，于是清屏挪到结构层。不走 `Super+k`：Ghostty 里 `super+k` 已绑 `goto_split:top` |
 | `Ctrl+b J` / `Ctrl+b K` | 下一个 / 上一个 agent pane（prefix） | `Ctrl+b J` 是 0.11.0 的默认、`K` 是 0.13.2 补的默认（与 `Ctrl+b l` 同属「让回上游」的处理，不写进配置）；window 模式下另有 `Alt+Shift+J/K` |
-| `Ctrl+p` | 不绑定 | 交回 zsh 的 `up-line-or-history`；命令面板改走 `Ctrl+Alt+P`（global）或 `Ctrl+b P` |
+| `Ctrl+p` | 不绑定 | 交回 zsh 的 `up-line-or-history`；命令面板改走 `Ctrl+Alt+P`（global）或 `Ctrl+b P`（0.14 上游把面板默认改成 `Ctrl+P`，正因这条显式覆盖才没抢走） |
 | `Alt+Space` | 不绑定 | zsh 里是 `expand-history`；launcher 改走 `Ctrl+b a` |
 
 `auto_enter_terminal_on_focus = 'targeted'` 让编号选择和方向键在聚焦的同时把打字权
@@ -220,5 +221,5 @@ focus 落到本 workspace 的另一个 pane）。herdr 里同一个组合是"切
 | `.config/herdr/config.toml` | Prefix、Alt、Ctrl+Alt 键，agent/workspace/pane 行为 |
 | `.tmux.conf` | Alt、Alt+/、Ctrl+Alt 键、鼠标、嵌套切换 |
 | `.config/zellij/config.kdl` | Alt、Ctrl+Alt 键、模式切换 |
-| `.config/tuios/config.toml` | 键位差集 21 条（替换/新增/解绑，逐条见上表）、Inbox 审批、sidebar/主题/startup/`confirm_close`/`keep_awake`/`worktree.path`；由 tuios 写回，本仓库只审阅（见 [TUIOS.md](TUIOS.md) 与 README「tuios」）。0.13.2 已 `config prune` 到 241 行 |
+| `.config/tuios/config.toml` | 键位差集 18 条（替换/新增/解绑，逐条见上表）、Inbox/Agents view 审批、sidebar/主题/startup/`confirm_close`/`keep_awake`/`worktree.path`；由 tuios 写回，本仓库只审阅（见 [TUIOS.md](TUIOS.md) 与 README「tuios」）。0.14.0 复核后 246 行（未跑 prune） |
 

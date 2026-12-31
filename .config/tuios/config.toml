@@ -129,6 +129,7 @@ clock_format = '15:04:05'
 background = 'theme'
 dock_compact = true
 nvim_navigation = true
+calm = true
 
 [appearance.selection]
 copy_entry = "center"
@@ -152,7 +153,6 @@ bell = "both"
 sound_mode = "bell"
 
 [keybindings.prefix_mode]
-last_workspace = ['l']
 prefix_close_window = ['x']
 prefix_command_palette = ['P']
 prefix_equalize_splits = ['=']
@@ -198,10 +198,6 @@ prefix_next_attention = ['alt+o']
 prefix_review = ['alt+v']
 snap_fullscreen = ['ctrl+alt+z']
 toggle_scratch = ['alt+f']
-
-[keybindings.inbox]
-inbox_down = ['j', 'down', 'ctrl+n']
-inbox_up = ['k', 'up', 'ctrl+p']
 
 # copy mode 里 p：复制选区并把换行压成空格后退出 copy mode，
 # 贴进 agent 对话框/聊天不乱版式；默认的 y 复制仍保留原始格式。

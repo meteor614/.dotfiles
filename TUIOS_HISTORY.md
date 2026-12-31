@@ -249,3 +249,35 @@ daemon 与 CLI 均为 0.13.2（`tuios list-verbs` banner：`daemon 0.13.2, oldes
 * **仍然按设计保留行的情况**（不是 bug，来自 `docs/AGENT_STATE.md` *Losing an agent*）：
   agent 跑在 pane 里嵌套的 tmux / zellij / herdr server 或容器里时，pane 的 foreground 不是
   shell，lapse 不触发，行会留到那个中间层退出。
+
+## 0.14.0 复核（2026-12-31）
+
+基线升到 0.14.0（daemon 与 client 均已 0.14.0，`~/.config/tuios/config.toml` 符号链接保持完好）。
+
+* **键位差集变化**：精确对比空配置与当前配置的 `tuios keybinds list --json`（按 `(section, action)`
+  配对、`opt+` 归一成 `alt+`、排除 `unbound` 桶、`copy_pipe` 计 1 条），从 0.13.2 时期的 21 条降到 **18 条**
+  （global 11 + terminal_mode 6 + `copy_pipe` 1），`keybinds doctor` 的 `CONFLICTS WITHIN TUIOS` 为 none，
+  `NEW ACTIONS WITH NO KEY` 段已清空：
+  * 上游给 `last_pane` 发了默认键 `Ctrl+b l`，顶掉了自定义 `last_workspace = ['l']`（doctor 新增
+    `NEW ACTIONS WITH NO KEY` 段报这条）。处理：删掉 `last_workspace = ['l']`，让 `Ctrl+b l` 回到 `last_pane`，
+    不在 prefix 另加 `;` 绑定。`last_workspace` 回到无默认键。
+  * 上游 0.14 移除了 inbox scope 的 `ctrl+n`/`ctrl+p`（release notes 写 Inbox 不再用这两键；实测写进
+    `inbox_down`/`inbox_up` 后 `list --json` 与 `explain ctrl+n` 都只出 `j/down`、`k/up`）。
+    删掉这两行配置，有效行为不变。
+  * 上游 `command_palette` 默认改成 `Ctrl+P`，因我们显式设了 `['ctrl+alt+p']`，`Ctrl+P` 仍直达 pane（实测 `forwarded to the pane`）。
+* **Inbox → Agents view**：`Alt+i`（`prefix_inbox`）与 `Ctrl+b i` 现在打开 Agents view，聚合了原 Inbox、
+  会话、审批、任务板（`b`）与 crew map（`O`，`B` 切布局，`P` 置顶 agent）。配置键名 `inbox_*` / `prefix_inbox`
+  未变；新增 `Ctrl+K`（`inbox_keep_draft`）默认已绑。0.14 起上游支持 `[keybindings] leader_key`（默认 `ctrl+b`），
+  `TUIOS.md` 旧的「leader 不可配置」口径已更正。
+* **本次直接可用的新默认键（未写配置）**：`Ctrl+b f` Files 视图（跨机双栏文件管理，`Space` 预览、`\` 双栏、
+  `x` 标记后 `c`/`m` 复制/移动、`u` 撤销、`v` review 改动文件）、`Ctrl+b y` 复制上条命令输出（吃 OSC 133）、
+  copy mode 的 `[`/`]` 跳 prompt 与 `m`/`'` 书签、`Ctrl+b :` 会话内跑 tuios 命令、`Ctrl+b O` 跳最新完成的回合、
+  `Ctrl+b t m` 时间标记、`Ctrl+b t o` pane 日志落盘、`Ctrl+b T v` 录屏。Review（`Alt+v`）新增 `f` 跟随 agent、
+  `@` 按作者过滤、`c`/`C` 批注、`S` 把批注发给作者 agent、`X`/`z` 还原/恢复 hunk。
+* **0.14 新默认行为备查（本次未改这些选项）**：
+  * `shell.slow_command_seconds` 新增默认 `15`（shell 命令超 15s 结束弹 toast + 写 Agents view），嫌吵可设 `0` 或调大。
+  * `shell.warm_shells = 1`（预热 shell，新 pane 打开提速）、`appearance.port_detect = 'offer'`（监听端口时提示转发/打开）、
+    `daemon.resume_agents = 'ask'` 与 `daemon.resume_programs = true`（OSC 7577 恢复）均默认开启。
+  * `tuios run --` 多参数原样保留（管道/`&&` 需整段加引号传成一个参数）；普通 `clear` 保留历史（`Ctrl+b [` 回看）；
+    `startup.release_notes = false` 可关升级说明首屏；`style.preset` 新增菜单/弹窗风格预设（`card` 默认）。
+  * `tuios config prune --dry-run` 只报 `daemon.window_size`（`"latest"` 即默认），本次未执行 prune。
